@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Andri Pribadi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.25s ease;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .card-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .pos { color: var(--success); }
+    .neg { color: var(--danger); }
+    .warn { color: var(--warning); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    #lockOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lock-box {
+      max-width: 400px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .lock-box h2 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+    }
+
+    .lock-box p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="preloader">
+    <div class="spinner"></div>
+    <div id="preloaderText">Menyinkronkan Finance Andri Pribadi...</div>
+  </div>
+
+  <div id="lockOverlay">
+    <div class="lock-box">
+      <h2>Sesi Terkunci (Idle 30 Menit)</h2>
+      <p>Sesi otomatis dikunci setelah 1800 detik tidak ada aktivitas untuk menjaga keamanan data keuangan.</p>
+      <button class="primary" onclick="unlockSession()">Lanjutkan Sesi</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Finance Andri Pribadi</h1>
+        <p id="activeUserLabel">Akun Aktif: Andri (@ndriiandri25) • Mode Statis Vercel</p>
+      </div>
+      <div class="controls">
+        <span class="pill" id="sessionTimer">Sesi: 30:00</span>
+        <button onclick="toggleTheme()">Tema Terang / Gelap</button>
+        <button onclick="resetDemoData()">Reset Data</button>
+      </div>
+    </header>
+
+    <section class="grid-4">
+      <div class="card">
+        <div class="card-label">Total Pemasukan</div>
+        <div class="card-value pos" id="totalIncome">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Pengeluaran</div>
+        <div class="card-value neg" id="totalExpense">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Saldo Bersih</div>
+        <div class="card-value" id="netBalance">Rp 0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Hutang Kantor &amp; Piutang</div>
+        <div class="card-value warn" id="debtSummary">Rp 0</div>
+        <div class="muted" id="debtDetail"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="section-title">Kurva Arus Kas (Pemasukan vs Pengeluaran)</div>
+        <canvas id="cashflowChart" height="170"></canvas>
+      </div>
+      <div class="card">
+        <div class="section-title">Rekening Bank &amp; Rincian Hutang Piutang</div>
+        <div id="accountsList"></div>
+        <div style="margin-top: 14px;" id="debtsList"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 20px;">
+      <div class="section-title">Tambah Transaksi Baru</div>
+      <form class="form-grid" onsubmit="addTransaction(event)">
+        <input type="date" id="txDate" required />
+        <select id="txType">
+          <option value="Pemasukan">Pemasukan</option>
+          <option value="Pengeluaran">Pengeluaran</option>
+        </select>
+        <input type="text" id="txCategory" placeholder="Kategori (mis. Gaji, Operasional)" required />
+        <input type="text" id="txDesc" placeholder="Keterangan transaksi" required />
+        <input type="number" id="txAmount" placeholder="Nominal (Rp)" min="1" required />
+        <button type="submit" class="primary">Simpan</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-title">Riwayat Transaksi (<span id="txCount">0</span> data)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Jenis</th>
+              <th>Kategori</th>
+              <th>Keterangan</th>
+              <th>Nominal</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Shim aman agar pemanggilan google.script.run tidak melempar ReferenceError di Vercel
+    window.google = window.google || {
+      script: {
+        run: new Proxy({}, {
+          get: function () {
+            var noopChain = new Proxy(function () {}, {
+              get: function () { return noopChain; }
+            });
+            return noopChain;
+          }
+        })
+      }
+    };
+
+    const STORAGE_KEY = "FINANCE_ANDRI_PRIBADI_V1";
+    const THEME_KEY = "FINANCE_ANDRI_THEME_V1";
+    const IDLE_TIMEOUT_SECONDS = 1800; // 30 menit
+
+    const INITIAL_DATA = {
+      user: { name: "Andri", handle: "@ndriiandri25", status: "Aktif" },
+      accounts: [
+        { name: "BCA Utama", balance: 18500000 },
+        { name: "Mandiri Operasional", balance: 6400000 },
+        { name: "Dompet Tunai", balance: 1850000 }
+      ],
+      debts: [
+        { title: "Hutang Kantor", type: "Hutang", amount: 9300000, status: "Berjalan" },
+        { title: "Piutang Proyek Klien", type: "Piutang", amount: 4500000, status: "Belum Tertagih" }
+      ],
+      transactions: [
+        { date: "2026-11-01", type: "Pemasukan", category: "Saldo Awal", desc: "Saldo awal kas & bank", amount: 15000000 },
+        { date: "2026-11-02", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #01", amount: 2450000 },
+        { date: "2026-11-02", type: "Pengeluaran", category: "Kantor", desc: "Cicilan / kewajiban kantor #01", amount: 1500000 },
+        { date: "2026-11-03", type: "Pemasukan", category: "Jasa", desc: "Pembayaran jasa #02", amount: 1800000 },
+        { date: "2026-11-03", type: "Pengeluaran", category: "Operasional", desc: "Biaya operasional harian #02", amount: 420000 },
+        { date: "2026-11-04", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #03", amount: 1950000 },
+        { date: "2026-11-04", type: "Pengeluaran", category: "Kantor", desc: "Kebutuhan kantor #03", amount: 850000 },
+        { date: "2026-11-05", type: "Pengeluaran", category: "Transportasi", desc: "BBM & logistik #04", amount: 310000 },
+        { date: "2026-11-06", type: "Pemasukan", category: "Komisi", desc: "Komisi afiliasi & partner #05", amount: 1250000 },
+        { date: "2026-11-07", type: "Pengeluaran", category: "Utilitas", desc: "Internet & listrik #06", amount: 650000 },
+        { date: "2026-11-08", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #07", amount: 2100000 },
+        { date: "2026-11-09", type: "Pengeluaran", category: "Kantor", desc: "Alat tulis & perlengkapan #08", amount: 275000 },
+        { date: "2026-11-10", type: "Pemasukan", category: "Jasa", desc: "Pembayaran jasa #09", amount: 1600000 },
+        { date: "2026-11-11", type: "Pengeluaran", category: "Konsumsi", desc: "Konsumsi & rapat #10", amount: 240000 },
+        { date: "2026-11-12", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #11", amount: 1750000 },
+        { date: "2026-11-13", type: "Pengeluaran", category: "Perangkat", desc: "Aksesori & kabel #12", amount: 390000 },
+        { date: "2026-11-14", type: "Pemasukan", category: "Lainnya", desc: "Penerimaan lain #13", amount: 900000 },
+        { date: "2026-11-15", type: "Pengeluaran", category: "Kantor", desc: "Pengeluaran kantor #14", amount: 1200000 },
+        { date: "2026-11-16", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #15", amount: 2300000 },
+        { date: "2026-11-17", type: "Pengeluaran", category: "Transportasi", desc: "Perjalanan dinas #16", amount: 520000 },
+        { date: "2026-11-18", type: "Pemasukan", category: "Jasa", desc: "Pembayaran jasa #17", amount: 1450000 },
+        { date: "2026-11-19", type: "Pengeluaran", category: "Langganan", desc: "Perangkat lunak & cloud #18", amount: 350000 },
+        { date: "2026-11-20", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #19", amount: 1850000 },
+        { date: "2026-11-21", type: "Pengeluaran", category: "Kantor", desc: "Pengeluaran kantor #20", amount: 950000 },
+        { date: "2026-11-22", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #21", amount: 1500000 },
+        { date: "2026-11-24", type: "Pengeluaran", category: "Operasional", desc: "Biaya operasional #22", amount: 480000 },
+        { date: "2026-11-26", type: "Pemasukan", category: "Penjualan", desc: "Pencairan order toko #23", amount: 1900000 }
+      ]
+    };
+
+    let appState = null;
+    let chartInstance = null;
+    let remainingSeconds = IDLE_TIMEOUT_SECONDS;
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function hidePreloader() {
+      const pre = document.getElementById("preloader");
+      if (!pre) return;
+      pre.style.opacity = "0";
+      setTimeout(() => {
+        pre.style.display = "none";
+      }, 220);
+    }
+
+    function applySavedTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      renderChart();
+    }
+
+    function loadAllData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = JSON.parse(raw);
+        } else {
+          appState = JSON.parse(JSON.stringify(INITIAL_DATA));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // Jika terhubung di Google Apps Script, sinkronisasi opsional bisa dipanggil di sini
+        if (window.google && google.script && google.script.run && typeof google.script.run.getInitialFinanceData === "function") {
+          try {
+            google.script.run
+              .withSuccessHandler((serverData) => {
+                if (serverData && Array.isArray(serverData.transactions) && serverData.transactions.length > 0) {
+                  appState = serverData;
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                  renderDashboard();
+                }
+              })
+              .getInitialFinanceData();
+          } catch (_) {}
+        }
+
+        renderDashboard();
+      } catch (err) {
+        appState = JSON.parse(JSON.stringify(INITIAL_DATA));
+        renderDashboard();
+      } finally {
+        hidePreloader();
+      }
+    }
+
+    function renderDashboard() {
+      if (!appState) return;
+      const txs = appState.transactions || [];
+      const income = txs.filter(t => t.type === "Pemasukan").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const expense = txs.filter(t => t.type === "Pengeluaran").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const net = income - expense;
+
+      const kantorDebt = (appState.debts || []).find(d => d.title.toLowerCase().includes("kantor"))?.amount || 9300000;
+      const piutang = (appState.debts || []).find(d => d.type === "Piutang")?.amount || 0;
+
+      document.getElementById("activeUserLabel").textContent =
+        `Akun Aktif: ${appState.user?.name || "Andri"} (${appState.user?.handle || "@ndriiandri25"}) • Status: ${appState.user?.status || "Aktif"}`;
+      document.getElementById("totalIncome").textContent = formatRupiah(income);
+      document.getElementById("totalExpense").textContent = formatRupiah(expense);
+
+      const netEl = document.getElementById("netBalance");
+      netEl.textContent = formatRupiah(net);
+      netEl.className = "card-value " + (net >= 0 ? "pos" : "neg");
+
+      document.getElementById("debtSummary").textContent = formatRupiah(kantorDebt);
+      document.getElementById("debtDetail").textContent = `Hutang Kantor: ${formatRupiah(kantorDebt)} • Piutang: ${formatRupiah(piutang)}`;
+
+      document.getElementById("accountsList").innerHTML = (appState.accounts || []).map(acc => `
+        <div class="list-item">
+          <div>
+            <div><strong>${acc.name}</strong></div>
+            <div class="muted">Rekening / Kas</div>
+          </div>
+          <div><strong>${formatRupiah(acc.balance)}</strong></div>
+        </div>
+      `).join("");
+
+      document.getElementById("debtsList").innerHTML = (appState.debts || []).map(d => `
+        <div class="list-item">
+          <div>
+            <div><strong>${d.title}</strong> (${d.type})</div>
+            <div class="muted">Status: ${d.status}</div>
+          </div>
+          <div class="${d.type === "Piutang" ? "pos" : "warn"}"><strong>${formatRupiah(d.amount)}</strong></div>
+        </div>
+      `).join("");
+
+      document.getElementById("txCount").textContent = txs.length;
+      document.getElementById("txTableBody").innerHTML = [...txs].reverse().map(t => `
+        <tr>
+          <td>${t.date}</td>
+          <td>${t.type}</td>
+          <td>${t.category}</td>
+          <td>${t.desc}</td>
+          <td class="${t.type === "Pemasukan" ? "pos" : "neg"}"><strong>${formatRupiah(t.amount)}</strong></td>
+        </tr>
+      `).join("");
+
+      renderChart();
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("cashflowChart");
+      if (!ctx || typeof Chart === "undefined" || !appState) return;
+
+      const grouped = {};
+      (appState.transactions || []).forEach(t => {
+        if (!grouped[t.date]) grouped[t.date] = { income: 0, expense: 0 };
+        if (t.type === "Pemasukan") grouped[t.date].income += Number(t.amount || 0);
+        else grouped[t.date].expense += Number(t.amount || 0);
+      });
+
+      const labels = Object.keys(grouped).sort();
+      const incomeSeries = labels.map(d => grouped[d].income);
+      const expenseSeries = labels.map(d => grouped[d].expense);
+
+      if (chartInstance) chartInstance.destroy();
+      const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
+      const tickColor = isDark ? "#94a3b8" : "#475569";
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Pemasukan",
+              data: incomeSeries,
+              borderColor: "#22c55e",
+              tension: 0.35,
+              fill: false
+            },
+            {
+              label: "Pengeluaran",
+              data: expenseSeries,
+              borderColor: "#ef4444",
+              tension: 0.35,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: tickColor } } },
+          scales: {
+            x: { ticks: { color: tickColor } },
+            y: { ticks: { color: tickColor } }
+          }
+        }
+      });
+    }
+
+    function addTransaction(e) {
+      e.preventDefault();
+      const tx = {
+        date: document.getElementById("txDate").value,
+        type: document.getElementById("txType").value,
+        category: document.getElementById("txCategory").value.trim(),
+        desc: document.getElementById("txDesc").value.trim(),
+        amount: Number(document.getElementById("txAmount").value)
+      };
+      if (!tx.date || !tx.category || !tx.desc || !tx.amount) return;
+      appState.transactions.push(tx);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      e.target.reset();
+      document.getElementById("txDate").value = new Date().toISOString().slice(0, 10);
+      renderDashboard();
+    }
+
+    function resetDemoData() {
+      appState = JSON.parse(JSON.stringify(INITIAL_DATA));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderDashboard();
+    }
+
+    function resetIdleTimer() {
+      remainingSeconds = IDLE_TIMEOUT_SECONDS;
+      updateTimerLabel();
+    }
+
+    function updateTimerLabel() {
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const secs = String(remainingSeconds % 60).padStart(2, "0");
+      const el = document.getElementById("sessionTimer");
+      if (el) el.textContent = `Sesi: ${mins}:${secs}`;
+    }
+
+    function unlockSession() {
+      document.getElementById("lockOverlay").style.display = "none";
+      resetIdleTimer();
+    }
+
+    ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(evt => {
+      window.addEventListener(evt, () => {
+        const locked = document.getElementById("lockOverlay").style.display === "flex";
+        if (!locked) resetIdleTimer();
+      }, { passive: true });
+    });
+
+    setInterval(() => {
+      const locked = document.getElementById("lockOverlay").style.display === "flex";
+      if (locked) return;
+      remainingSeconds = Math.max(0, remainingSeconds - 1);
+      updateTimerLabel();
+      if (remainingSeconds === 0) {
+        document.getElementById("lockOverlay").style.display = "flex";
+      }
+    }, 1000);
+
+    window.onload = function () {
+      applySavedTheme();
+      const dateInput = document.getElementById("txDate");
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      updateTimerLabel();
+      loadAllData();
+      setTimeout(hidePreloader, 1200);
+    };
+  </script>
+</body>
+</html>
